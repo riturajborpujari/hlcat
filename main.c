@@ -24,21 +24,32 @@ Keywords keywords;
 
 void initialize_keywords(const char **identifiers, size_t nidentifiers);
 bool is_keyword(sv identifier);
+void highlight_file(const char *filepath);
 
 int main(int argc, char **argv)
 {
-	if (argc != 2) {
+	if (argc < 2) {
 		fprintf(stderr, "ERROR: Invalid Usage\n");
 		fprintf(stderr, "Usage: %s FILEPATH\n", argv[0]);
 		return -1;
 	}
-	
-	char *buffer = NULL;
-	if (read_file_into_buffer(argv[1], &buffer) < 0) {
-		fprintf(stderr, "ERROR: Could not read file: %s: %m\n", argv[1]);
-		return -1;
+
+	for (int i = 1; i < argc; ++i) {
+		highlight_file((const char*)argv[i]);
 	}
 
+	return 0;
+}
+
+void highlight_file(const char *filepath)
+{
+	char *buffer = NULL;
+	if (read_file_into_buffer(filepath, &buffer) < 0) {
+		fprintf(stderr, "ERROR: Could not read file: %s: %m\n", filepath);
+		return;
+	}
+
+	// FIXME: choose language keywords based on file extension
 	size_t nkeywords = sizeof(keywords_c) / sizeof(*keywords_c);
 	initialize_keywords((const char**)keywords_c, nkeywords);
 
@@ -81,7 +92,6 @@ int main(int argc, char **argv)
 
 	free(buffer);
 	da_free(keywords);
-	return 0;
 }
 
 void initialize_keywords(const char **identifiers, size_t nidentifiers)
